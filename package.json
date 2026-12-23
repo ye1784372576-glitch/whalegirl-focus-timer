@@ -9,7 +9,7 @@
     "start": "node scripts/start.js",
     "probe": "node scripts/start.js _probe-sqlite.js"
   },
-  "license": "PolyForm-Noncommercial-1.0.0",
+  "license": "SEE LICENSE IN LICENSE",
   "devDependencies": {
     "electron": "^44.5.1"
   }
