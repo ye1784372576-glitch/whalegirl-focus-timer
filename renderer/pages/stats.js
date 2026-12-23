@@ -54,7 +54,7 @@
         <span>汇报打卡：连续 <b class="gold">${checkin.days}</b> 天</span>
         <span>${checkin.todayDone ? '今天已打卡' : '今天还没打卡'}</span>
         ${rate ? `<span>近 30 天 ${rate.pct}%</span>` : ''}
-        ${checkin.readonly ? '<span class="ro">真库只读：打卡不会落库</span>' : '<span class="ro">点弹窗「开始计时并关闭」算打卡</span>'}
+        ${checkin.readonly ? '<span class="ro">真库只读：打卡不会落库</span>' : '<span class="ro">与小督完成一次对话算打卡</span>'}
       </div>` : '';
 
     const isTaskView = v.bucketMode === 'task';

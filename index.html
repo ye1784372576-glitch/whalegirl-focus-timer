@@ -6,6 +6,7 @@
         content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
   <title>小督</title>
   <link rel="stylesheet" href="renderer/styles.css" />
+<link rel="stylesheet" href="renderer/report.css" />
 </head>
 <body>
   <!-- 时间轴「已过/未到」判定：双环境模块，必须在 app.js 之前 -->
@@ -102,6 +103,29 @@
       <main class="main" id="main">
         <div class="page-scroll" id="page-scroll">
           <div id="diag-host" class="diag-host"></div>
+          <section id="assistant-page" hidden role="tabpanel">
+            <header class="companion-head">
+              <div class="companion-name"><h1>小督</h1><time id="assistant-date"></time></div>
+              <button class="btn small" id="assistant-new"><span aria-hidden="true">＋</span> 新会话</button>
+            </header>
+            <dl id="assistant-summary" aria-label="今日概况">
+              <div><dt>今日用机</dt><dd><strong id="usage-min">—</strong> 分钟</dd></div>
+              <div><dt>专注时长</dt><dd><strong id="focus-min">—</strong> 分钟</dd></div>
+              <div><dt>未完成待办</dt><dd><strong id="todo-count">—</strong> 项</dd></div>
+            </dl>
+            <div id="assistant-thread">
+              <aside class="companion-note">
+                <div><h2>小督的建议</h2><p id="assistant-tip"></p></div>
+                <img src="assets/think.png" alt="" />
+              </aside>
+              <div id="assistant-prompts"><button type="button" data-prompt="结合我今天的记录，建议我接下来先做什么？">下一步做什么？</button><button type="button" data-prompt="帮我梳理现有待办，建议一个先后顺序。">梳理我的待办</button></div>
+              <div id="assistant-messages" aria-label="对话记录"></div>
+            </div>
+            <form id="assistant-form">
+              <textarea id="assistant-input" rows="2" maxlength="20000" aria-label="给小督发消息" placeholder="和小督聊聊，或让她帮你记一件事…"></textarea>
+              <div class="companion-controls"><span id="assistant-status" role="status"></span><kbd>Ctrl + Enter</kbd><button class="btn primary" id="assistant-send">发送 <span aria-hidden="true">↑</span></button></div>
+            </form>
+          </section>
           <div id="content" class="page" role="tabpanel"></div>
         </div>
       </main>
@@ -117,6 +141,8 @@
   <script src="renderer/pages/screen.js"></script>
   <script src="renderer/pages/about.js"></script>
   <script src="renderer/pages/todos.js"></script>
+  <script src="renderer/markdown-it.min.js"></script>
+  <script src="renderer/report.js"></script>
   <script src="renderer/app.js"></script>
 </body>
 </html>

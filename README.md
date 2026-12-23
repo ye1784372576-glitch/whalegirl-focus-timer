@@ -13,6 +13,8 @@ Windows 桌面提醒、番茄钟和专注统计应用，基于 Electron。
 打包入口为 scripts/build-app.js。仓库包含打包所需的 Windows 窗口监视组件及其 C# 源码。
 
 
+对话和汇报功能需要本机安装 DeepSeek Harness CLI 并自行配置。Markdown 渲染使用 markdown-it，许可声明见 renderer/markdown-it.min.js。
+
 ## 许可证
 
 项目源码按 [自定义非商业许可（含 No Claude 条款）](LICENSE) 提供。许可范围以许可证原文为准。商业用途须另行取得版权方授权。第三方依赖各自遵循其原许可证。

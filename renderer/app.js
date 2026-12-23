@@ -216,6 +216,7 @@
       }
     }
     state.moveTodoId = null;
+    if (tab === 'assistant') A.refreshAssistant();
     if (tab === 'todos') await loadTodos();
     render();
     syncWindowStats();
@@ -446,8 +447,11 @@
     const keepUrg = (allowKeep && state.tab === 'todos' && $('#todo-urgent')) ? $('#todo-urgent').value : null;
     const keepRep = (allowKeep && state.tab === 'todos' && $('#todo-repeat')) ? $('#todo-repeat').value : null;
 
+    const assistant = state.tab === 'assistant';
+    $('#assistant-page').hidden = !assistant;
+    el.hidden = assistant;
     const pageFn = A.pages[state.tab] || A.pages.about;
-    el.innerHTML = pageFn();
+    el.innerHTML = assistant ? '' : pageFn();
 
     if (state.moveTodoId && !((state.todos && state.todos.todos) || []).some((x) => x.id === state.moveTodoId && !x.done_at)) {
       state.moveTodoId = null;
@@ -697,7 +701,6 @@
           return A.renderTodosDynamic();
         }
         if (act === 'go-stats') return setTab('stats');
-        if (act === 'report' || act === 'template') return A.copyReport(act);
         if (act === 'period') return A.changePeriod(el.dataset.period);
         if (act === 'drill-back') return A.drillBack();
         if (act === 'drill-tip') {
@@ -802,6 +805,8 @@
   }
 
   async function boot() {
+    wg.onAssistantTodos(async () => { await loadTodos(); if (state.tab === 'todos') render(); });
+    wg.onAssistantOpen(() => setTab('assistant'));
     bindChrome();
     buildRail();
     normalizeQuiet();
@@ -879,7 +884,7 @@
     knownCalDay = todayLocal();
     if (wg.onDayCheck) wg.onDayCheck(() => checkDayRollover());
     state.booted = true;
-    setTab('focus');
+    setTab(new URLSearchParams(location.search).has('assistant') || state.tab === 'assistant' ? 'assistant' : 'focus');
     startClocks();
     window.addEventListener('resize', () => {
       if (state.tab === 'stats') A.drawChart();

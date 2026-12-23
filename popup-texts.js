@@ -27,10 +27,10 @@
 function baseText() {
   return {
     greeting: '嗨，学习辛苦啦！',
-    message: '到点了：把目前的学习进度汇报给 DeepSeek',
-    hint: '浏览器会自动打开 DeepSeek 网页版，汇报模板也已复制到剪贴板，粘贴一下就能接着写。',
-    footer: '需要你点一下按钮确认，才会开始倒计时并自动关闭。',
-    buttonOpen: '开始计时并关闭',
+    message: '休息一下，看看接下来想做什么',
+    hint: '小督可以结合今天的记录给建议，也可以帮你安排待办。',
+    footer: '',
+    buttonOpen: '打开小督',
     buttonLater: '稍后',
   };
 }
@@ -89,31 +89,31 @@ const SEGMENTS = [
 /** 时段兜底文案：语气与原来的 base 一致（直接、简短、带督促感），不用流水句。 */
 const SEGMENT_TEXTS = {
   中午: [
-    { greeting: '中午好', message: '上午到这儿了：把进度汇报给 DeepSeek 再去吃饭', hint: '浏览器会自动打开 DeepSeek 网页版，模板也复制好了，粘贴一下就能写。' },
-    { greeting: '到饭点了', message: '先花两分钟汇报上午学了什么，再吃饭', hint: '已复制模板；贴到 DeepSeek 里补两句就行。' },
-    { greeting: '上午收工', message: '上午学了什么？汇报给 DeepSeek 再休息', hint: '打开的就是 DeepSeek 网页版，模板已经在剪贴板。' },
-    { greeting: '中午了', message: '上午的进度汇报一下，别攒着', hint: '浏览器已打开，粘贴即写。' },
+    { greeting: '中午好', message: '午饭前，留句话记下上午的进展。', hint: '小督可以结合今天的记录给建议，也可以帮你安排待办。' },
+    { greeting: '到饭点了', message: '上午的任务可以收个尾了。', hint: '小督可以结合今天的记录给建议，也可以帮你安排待办。' },
+    { greeting: '上午收工', message: '休息前，还有哪件事想记下来？', hint: '小督可以结合今天的记录给建议，也可以帮你安排待办。' },
+    { greeting: '中午了', message: '从上午的待办里挑一件留给下午吧。', hint: '小督可以结合今天的记录给建议，也可以帮你安排待办。' },
   ],
   傍晚: [
-    { greeting: '傍晚了', message: '把今天到现在的进度汇报给 DeepSeek', hint: '浏览器会自动打开 DeepSeek 网页版，模板也复制好了，粘贴一下就能写。' },
-    { greeting: '天黑了', message: '下午这一段学了什么？汇报给 DeepSeek', hint: '已复制模板，贴上去补两句就好。' },
-    { greeting: '傍晚到', message: '先汇报进度，再去吃晚饭', hint: '打开的就是 DeepSeek 网页版，模板在剪贴板里。' },
-    { greeting: '歇一会儿', message: '把下午的收获写给 DeepSeek 看看', hint: '浏览器已打开，粘贴即写。' },
+    { greeting: '傍晚了', message: '晚饭前，看看下午完成了什么。', hint: '小督可以结合今天的记录给建议，也可以帮你安排待办。' },
+    { greeting: '天黑了', message: '刚才卡住的地方，要一起理理吗？', hint: '小督可以结合今天的记录给建议，也可以帮你安排待办。' },
+    { greeting: '傍晚到', message: '休息一下，接下来想做什么？', hint: '小督可以结合今天的记录给建议，也可以帮你安排待办。' },
+    { greeting: '歇一会儿', message: '下午的任务里，有需要挪到明天的吗？', hint: '小督可以结合今天的记录给建议，也可以帮你安排待办。' },
   ],
   晚间: [
-    { greeting: '晚上好', message: '这一小时学了什么？汇报给 DeepSeek', hint: '浏览器会自动打开 DeepSeek 网页版，模板也复制好了。' },
-    { greeting: '整点了', message: '停下来两分钟，把进度汇报给 DeepSeek', hint: '已复制模板，贴上去就能接着写。' },
-    { greeting: '晚间打卡', message: '把刚才那段学习汇报给 DeepSeek', hint: '打开的就是 DeepSeek 网页版。' },
+    { greeting: '晚上好', message: '这一小时有什么收获？', hint: '小督可以结合今天的记录给建议，也可以帮你安排待办。' },
+    { greeting: '整点了', message: '下一轮想专注在哪件事上？', hint: '小督可以结合今天的记录给建议，也可以帮你安排待办。' },
+    { greeting: '晚间打卡', message: '今晚还有哪件小事值得做？', hint: '小督可以结合今天的记录给建议，也可以帮你安排待办。' },
   ],
   睡前: [
-    { greeting: '快到点了', message: '今天的进度收个尾，汇报给 DeepSeek', hint: '浏览器会自动打开 DeepSeek 网页版，模板也复制好了。' },
-    { greeting: '快睡了', message: '把今天学完的东西写两句给 DeepSeek', hint: '已复制模板；写完就去洗漱。' },
-    { greeting: '今天最后一程', message: '把今天的进度汇报掉，别留到明天', hint: '打开的就是 DeepSeek 网页版，粘贴即写。' },
+    { greeting: '快到点了', message: '睡前，把明早第一件事定下来吧。', hint: '小督可以结合今天的记录给建议，也可以帮你安排待办。' },
+    { greeting: '快睡了', message: '今天最值得记住的是什么？', hint: '小督可以结合今天的记录给建议，也可以帮你安排待办。' },
+    { greeting: '今天最后一程', message: '可以收工了，剩下的明天接着做。', hint: '小督可以结合今天的记录给建议，也可以帮你安排待办。' },
   ],
   深夜: [
-    { greeting: '夜深了', message: '就到这儿吧，把今天的进度汇报完去睡', hint: '汇报完就关电脑，明早的你会谢谢现在的自己。' },
-    { greeting: '该睡了', message: '今天到此为止：汇报给 DeepSeek，然后睡觉', hint: '浏览器会自动打开 DeepSeek 网页版，模板也复制好了。' },
-    { greeting: '很晚了', message: '最后一步：把今天的进度汇报给 DeepSeek', hint: '写完就去睡，别再开新的。' },
+    { greeting: '夜深了', message: '夜深了，把没做完的事先记下来吧。', hint: '小督可以结合今天的记录给建议，也可以帮你安排待办。' },
+    { greeting: '该睡了', message: '给今天收个尾，准备休息。', hint: '小督可以结合今天的记录给建议，也可以帮你安排待办。' },
+    { greeting: '很晚了', message: '要不要让小督记下明天的待办？', hint: '小督可以结合今天的记录给建议，也可以帮你安排待办。' },
   ],
 };
 

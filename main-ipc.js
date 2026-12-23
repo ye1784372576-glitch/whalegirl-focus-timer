@@ -524,39 +524,11 @@ function registerIpcHandlers({
     if (win) win.close();
   });
 
-  let popupActionHandled = null;
-  ipcMain.on('popup:action', (_e, action) => {
+  ipcMain.on('popup:action', (event, action) => {
     const popup = getPopup();
-    if (!popup) return;
-    const current = popup.current;
-    const already = popupActionHandled && popupActionHandled.popup === current
-      && (popupActionHandled.actions || []).includes(action);
-    heartbeat(`弹窗按钮：${action}${already ? '（本弹窗此前已处理过该动作）' : ''}`);
-    if (already) return;
-    if (!popupActionHandled || popupActionHandled.popup !== current) {
-      popupActionHandled = { popup: current, actions: [] };
-    }
-    popupActionHandled.actions.push(action);
-
+    if (!popup?.current || event.sender !== popup.current.webContents) return;
     if (action === 'open') {
-      try {
-        const checkinStore = dbService.getCheckinStore();
-        const r = checkinStore ? checkinStore.record() : { ok: false, reason: 'no-store' };
-        heartbeat(`弹窗按钮 open → 打卡：${r.ok ? '已记录 ' + r.id : '未记录（' + r.reason + '）'}`);
-        if (r.ok || r.reason === 'readonly') {
-          try {
-            const sum = checkinStore ? checkinStore.summary() : null;
-            const win = getMainWindow();
-            if (win && !win.isDestroyed()) win.webContents.send('checkin:changed', sum);
-          } catch { /* 通知失败不影响弹窗 */ }
-        }
-      } catch (e) { heartbeat(`打卡异常（不影响弹窗）：${e.message}`); }
-
-      popup.confirmOpen()
-        .then((r) => {
-          if (r && r.idempotent) heartbeat(`弹窗按钮：open 被忽略（${r.reason}）—— 未重复复制/开网页/重置倒计时`);
-        })
-        .catch((e) => heartbeat(`弹窗按钮：open 出错 ${e.message}`));
+      popup.confirmOpen().catch(err => heartbeat('打开会话失败：' + err.message));
     } else if (action === 'later') {
       const r = popup.later(5);
       if (r && r.idempotent) heartbeat(`弹窗按钮：later 被忽略（${r.reason}）`);

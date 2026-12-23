@@ -1,0 +1,57 @@
+#assistant-page {
+  display: grid;
+  grid-template-rows: auto auto minmax(90px, 1fr) auto;
+  gap: clamp(10px, 2vh, 18px);
+  width: min(100%, 980px);
+  margin-inline: auto;
+  height: max(410px, calc(100dvh - 142px));
+  color: var(--ink);
+}
+.companion-head, .companion-name, .companion-controls {display:flex; align-items:center; gap:12px;}
+.companion-head {justify-content:space-between;}
+.companion-name h1 {margin:0; font:650 30px/1.2 var(--font-display);}
+.companion-name time {color:var(--muted); font-size:13px; padding-left:12px; border-left:1px solid var(--line);}
+#assistant-new {background:var(--surface); border:1px solid var(--line);}
+#assistant-summary {display:grid; grid-template-columns:repeat(3,1fr); padding:12px 0; margin:0; background:var(--surface); border:1px solid var(--line); border-radius:14px;}
+#assistant-summary > div {padding:0 clamp(12px,3vw,32px);}
+#assistant-summary > div + div {border-left:1px solid var(--line);}
+#assistant-summary dt {font-size:12px; color:var(--ink-2);}
+#assistant-summary dd {margin:2px 0 0; font-size:12px; color:var(--muted);}
+#assistant-summary strong {color:var(--ink); font:630 26px/1.15 var(--font-display); font-variant-numeric:tabular-nums;}
+#assistant-summary > div:nth-child(2) strong {color:var(--gold-deep);}
+#assistant-thread {overflow-y:auto; min-height:0; scrollbar-gutter:stable; padding-right:5px;}
+.companion-note {position:relative; isolation:isolate; overflow:hidden; min-height:102px; display:flex; align-items:center; padding:17px 110px 17px 20px; border-radius:15px; border:1px solid var(--line); background:linear-gradient(110deg,var(--azure-ghost),var(--azure-soft));}
+.companion-note img {position:absolute; right:8px; bottom:-23px; width:90px; pointer-events:none;}
+.companion-note h2 {margin:0 0 5px; color:var(--azure); font-size:13px;}
+#assistant-tip {margin:0; font-size:15px; line-height:1.65; overflow-wrap:anywhere;}
+#assistant-prompts {display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;}
+#assistant-prompts button {padding:6px 12px; background:var(--surface); color:var(--ink-2); border-radius:18px; border:1px solid var(--line); cursor:pointer; font:inherit;}
+#assistant-prompts button:hover {border-color:var(--azure); color:var(--ink);}
+#assistant-messages {user-select:text;}
+#assistant-messages article {display:flex; flex-direction:column; align-items:flex-start; margin:16px 0 3px;}
+#assistant-messages article.user {align-items:flex-end;}
+#assistant-messages small {font-size:12px; color:var(--muted); padding:0 3px;}
+#assistant-messages .message-body {max-width:90%; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.75; margin:4px 0; padding:10px 15px; border-radius:4px 14px 14px; background:var(--surface); border:1px solid var(--line);}
+#assistant-messages .user p {border-radius:14px 4px 14px 14px; background:var(--azure-soft);}
+#assistant-form {padding:12px 14px 10px; background:var(--surface); border:1px solid var(--line-strong); border-radius:16px; box-shadow:var(--shadow-panel);}
+#assistant-form:focus-within {border-color:var(--azure);}
+#assistant-form textarea {display:block; width:100%; resize:none; background:transparent; color:var(--ink); border:0; padding:0 2px; font:inherit;}
+#assistant-form textarea:focus {outline:none;}
+#assistant-form textarea::placeholder, #assistant-status, .companion-controls kbd {color:var(--muted);}
+.companion-controls {justify-content:flex-end; margin-top:6px;}
+.companion-controls kbd {font:12px var(--font);}
+#assistant-status {margin-right:auto;}
+#assistant-send {border-radius:10px;}
+@media (max-height:650px) {
+  #assistant-page {gap:8px; height:max(370px,calc(100dvh - 112px));}
+  #assistant-summary {padding:8px 0;}
+  .companion-note {min-height:78px;}
+}
+
+#assistant-messages div.message-body {white-space:normal; overflow-x:auto; min-width:0;}
+.message-body table {border-collapse:collapse; margin:.7em 0;}
+.message-body td,.message-body th {border:1px solid var(--line-strong); padding:6px 10px; text-align:left; vertical-align:top;}
+.message-body th,.message-body pre {background:var(--azure-soft);}
+.message-body pre {padding:10px; overflow-x:auto;}
+.message-body :is(h1,h2,h3) {font-size:1.13em; margin:.8em 0 .4em;}
+.message-body p {margin:.45em 0;}

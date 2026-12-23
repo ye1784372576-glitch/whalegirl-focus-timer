@@ -28,7 +28,7 @@ function createEngine(opts = {}) {
     mode = 'agent',
     toleranceMinutes = 1,
     allowWrite = false,
-    fallbackText = '该汇报学习进度了',
+    fallbackText = '要和小督看看接下来的安排吗？',
     nowFn = () => Date.now(),
   } = opts;
 

@@ -75,12 +75,9 @@
       <div class="page-head">
         <div>
           <h1>提醒</h1>
-          <p class="page-sub">到点弹出提醒窗，提醒你把学习进度汇报给 DeepSeek。</p>
+          <p class="page-sub">到点弹出提醒窗，可以打开小督查看建议。</p>
         </div>
-        <div class="head-side">
-          <button class="btn small" type="button" data-act="template" title="复制一份空白模板">空白模板</button>
-          <button class="btn small primary" type="button" data-act="report" title="用真实专注数据填好，复制到剪贴板">复制今日汇报</button>
-        </div>
+
       </div>
 
       <section class="next-card">
@@ -108,22 +105,6 @@
       </p>`;
   }
 
-  async function copyReport(kind) {
-    try {
-      const r = await wg.getDailyReport(kind);
-      if (!r || !r.ok) { toast('生成失败：' + ((r && r.error) || '未知原因'), 'bad'); return; }
-      const w = await wg.copyText(r.text);
-      if (!w || !w.ok) { toast('复制失败：' + ((w && w.error) || '未知原因'), 'bad'); return; }
-      const first = String(r.text).split(/\r?\n/)[0];
-      if (r.mode === 'report-empty') toast('已复制（今天还没有专注记录，如实写的）', 'good');
-      else if (kind === 'template') toast('已复制空白模板', 'good');
-      else toast('已复制今日汇报：' + first, 'good');
-    } catch (e) {
-      toast('复制失败：' + (e && e.message || e), 'bad');
-    }
-  }
-
   A.paintCountdown = paintCountdown;
-  A.copyReport = copyReport;
   A.pages.reminders = pageReminders;
 })();

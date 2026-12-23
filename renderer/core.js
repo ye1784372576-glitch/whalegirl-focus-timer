@@ -52,12 +52,14 @@
     stats: '<svg viewBox="0 0 24 24" fill="none"><path d="M4 20V4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M4 20h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M8.5 20v-6.2M13 20V9.4M17.5 20V6.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
     screen: '<svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4.5" width="17" height="12" rx="2.6" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 20h7M12 16.5V20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M7.2 11.2h2.2l1.6-2.8 2 4.6 1.5-1.8h2.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     todos: '<svg viewBox="0 0 24 24" fill="none"><rect x="3.6" y="4.4" width="16.8" height="15.2" rx="3.2" stroke="currentColor" stroke-width="1.6"/><path d="M7.8 9.6l1.9 1.9 3.5-3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.8 15.2h8.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    assistant: '<svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v12H9l-5 4z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
     about: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.4" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v5.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="7.9" r="1.05" fill="currentColor"/></svg>',
   };
 
   const NAV = [
     { key: 'focus', label: '专注' },
     { key: 'todos', label: '待办' },
+    { key: 'assistant', label: '小督' },
     { key: 'reminders', label: '提醒' },
     { key: 'stats', label: '统计' },
     { key: 'screen', label: '用机' },

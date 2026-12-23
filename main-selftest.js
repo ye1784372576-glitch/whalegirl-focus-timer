@@ -317,8 +317,7 @@ function runPopupSelfTest({ outPath, startReminderLoop, noPopup }) {
     const push = (k, d) => calls.push({ k, d });
     return {
       calls,
-      clipboard: { writeText: (t) => push('clipboard.writeText', t) },
-      shell: { openExternal: async (u) => { push('shell.openExternal', u); return true; } },
+      report: { open: async info => push('report.open', info.timeKey) },
       window: {
         create: (o) => { const w = { closed: false }; push('window.create', { alwaysOnTop: o.alwaysOnTop, skipTaskbar: o.skipTaskbar }); return w; },
         show: () => push('window.show', null),
@@ -327,7 +326,7 @@ function runPopupSelfTest({ outPath, startReminderLoop, noPopup }) {
         close: (w) => { push('window.close', null); if (w) w.closed = true; },
         isDestroyed: (w) => !!(w && w.closed),
       },
-      timer: { setTimeout: (fn, ms) => { push('timer.setTimeout', ms); return { fn, ms }; }, clearTimeout: () => {} },
+      timer: { setTimeout: (fn, ms) => { push('timer.setTimeout', ms); return { fn, ms }; }, clearTimeout: () => {}, setInterval, clearInterval },
     };
   }
 
@@ -420,7 +419,7 @@ async function runPopupRenderTest({ outPath, flags, realPopupDeps, heartbeat }) 
     else heartbeat(`[render-test] 弹窗事件 ${e.kind}`);
   };
   const popupInst = new ReminderPopup(
-    { ...real, clipboard: recDeps.clipboard, shell: recDeps.shell },
+    { ...real, report: recDeps.report },
     { countdownMs: 4000 }
   );
   popupInst.show({ timeKey, reminder, texts, reason: 'due' });

@@ -17,7 +17,7 @@
      · 同一时刻只保留一个弹窗（新的弹出来先把旧的关掉）
    =========================================================================== */
 
-const DEFAULT_OPEN_URL = 'https://chat.deepseek.com/';
+
 
 /* ===========================================================================
    依赖接口契约（**必须两边都实现**）
@@ -33,8 +33,7 @@ const DEFAULT_OPEN_URL = 'https://chat.deepseek.com/';
    缺方法就**当场抛错**（而不是等到某个功能被用户踩到才暴露）。
    =========================================================================== */
 const REQUIRED_DEPS = {
-  clipboard: ['writeText'],
-  shell: ['openExternal'],
+  report: ['open'],
   window: ['create', 'show', 'focus', 'setAlwaysOnTop', 'close', 'isDestroyed'],
   timer: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'],
 };
@@ -96,8 +95,7 @@ function dryRunDeps(log) {
       for (const h of due) { push('timer.fired', h.ms); h.fn(); }
       return due.length;
     },
-    clipboard: { writeText: (t) => push('clipboard.writeText', t) },
-    shell: { openExternal: async (u) => { push('shell.openExternal', u); return true; } },
+    report: { open: async info => push('report.open', info.timeKey) },
     window: {
       create: (opts) => { const id = ++seq; push('window.create', opts); return { id, closed: false }; },
       show: (w) => push('window.show', w && w.id),
@@ -145,7 +143,6 @@ class ReminderPopup {
         + `（真实依赖与干跑依赖必须实现同一套接口；只测干跑等于没测真实路径）`);
     }
     this.d = deps;
-    this.openUrl = opts.openUrl || DEFAULT_OPEN_URL;
     this.countdownMs = Number.isFinite(opts.countdownMs) ? opts.countdownMs : 6000;
     this.scheduler = opts.scheduler || null;
     this.now = opts.now || (() => Date.now());
@@ -259,7 +256,7 @@ class ReminderPopup {
    *    窗口一直不关，用户以为"没反应"于是再按 —— 正是"按好几次才关掉"的成因。
    *    现在：**已确认过就直接忽略**，不复制、不开网页、不重置倒计时。
    */
-  async confirmOpen(url) {
+  async confirmOpen() {
     // ⚠️ 幂等判定必须在"窗口还在不在"**之前** ——
     //    否则「按了一次 → 窗口已关 → 又按一下」会落到 `no popup` 分支，
     //    报错语义就丢了（自检抓到的真实缺口）。
@@ -275,19 +272,20 @@ class ReminderPopup {
     this.confirmed = true;
     this.acted = 'open';
     const info = this.currentInfo;
-    const target = url || this.openUrl;
-    // 先把 UI 切到"已确认"，让用户**立刻**看到反馈（哪怕 openExternal 卡住也不影响）
+    const owner = this.current;
     this._pushState({ justConfirmed: true });
-    this._ev('confirm.accepted', { timeKey: info.timeKey, url: target });
-
-    this.d.clipboard.writeText(defaultClipboardTemplate(info.reminder, info.timeKey));
-    this._ev('clipboard.copied', { timeKey: info.timeKey });
-    try {
-      await this.d.shell.openExternal(target);
-      this._ev('browser.opened', { url: target });
-    } catch (e) {
-      this._ev('browser.openFailed', { url: target, error: e.message });
+    this._ev('confirm.accepted', {timeKey: info.timeKey});
+    try { await this.d.report.open(info); }
+    catch (err) {
+      if (owner === this.current) {
+        this.confirmed = false; this.acted = null;
+        this._pushState({statusText: '会话打开失败，请重试。'});
+      }
+      return {ok:false, reason:err.message};
     }
+    if (owner !== this.current) return {ok:false, reason:'replaced'};
+    this.d.window.setAlwaysOnTop(owner, false);
+    this._ev('report.opened', {timeKey: info.timeKey});
     // 倒计时开始：一次 setTimeout 负责关窗，一个 1 秒 setInterval 负责刷新文案
     this.countdownEndsAt = this.now() + this.countdownMs;
     this.countdownHandle = this.d.timer.setTimeout(() => {
@@ -303,7 +301,7 @@ class ReminderPopup {
       this._ev('countdown.tick', { remainingSec: Math.ceil(remaining / 1000), n: this.tickCount });
     }, 1000);
     if (this.scheduler) this.scheduler.resolve('confirmed', info, new Date(this.now()));
-    return { ok: true, countdownMs: this.countdownMs, url: target };
+    return { ok: true, countdownMs: this.countdownMs };
   }
 
   /** 点「稍后」：snooze，交给调度器的状态机（不自己算下次时间）。幂等：已确认/已选过就忽略。 */
@@ -346,6 +344,6 @@ class ReminderPopup {
 }
 
 module.exports = {
-  ReminderPopup, dryRunDeps, defaultClipboardTemplate, DEFAULT_OPEN_URL,
+  ReminderPopup, dryRunDeps, defaultClipboardTemplate,
   REQUIRED_DEPS, OPTIONAL_DEPS, missingDeps,
 };

@@ -57,8 +57,12 @@ contextBridge.exposeInMainWorld('api', {
     return () => ipcRenderer.removeListener('popup:state', h);
   },
 
-  // ---- ① 一键生成今日汇报（kind='report' 填好数据 / 'template' 空白模板）----
-  getDailyReport: (kind) => ipcRenderer.invoke('report:daily', kind),
+  onAssistantTodos: cb => ipcRenderer.on('assistant:todos-changed', () => cb()),
+  onAssistantOpen: cb => ipcRenderer.on('assistant:open', () => cb()),
+  assistantState: () => ipcRenderer.invoke('report:chat-state'),
+  assistantSend: text => ipcRenderer.invoke('report:send', text),
+  assistantNew: () => ipcRenderer.invoke('report:new-chat'),
+  onAssistantState: cb => ipcRenderer.on('report:state', (_e, state) => cb(state)),
   // ---- ② 打卡 ----
   recordCheckin: () => ipcRenderer.invoke('checkin:record'),
   getCheckinSummary: () => ipcRenderer.invoke('checkin:summary'),

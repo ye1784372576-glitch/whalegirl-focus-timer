@@ -314,10 +314,19 @@ function stopFocusService() {
   focusService = null;
 }
 
+require('./report-window').setupAssistant({dbService, getWindow: () => mainWindow, flush: () => usageTracker?.flush()});
+function openReport() {
+  if (!mainWindow || mainWindow.isDestroyed()) createWindow(true);
+  else {
+    mainWindow.webContents.send('assistant:open');
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.show(); mainWindow.focus();
+  }
+}
+
 function realPopupDeps() {
   return {
-    clipboard: require('electron').clipboard,
-    shell: require('electron').shell,
+    report: { open: openReport },
     window: {
       create: (opts) => {
         const w = new BrowserWindow({
@@ -333,7 +342,7 @@ function realPopupDeps() {
           message: String((opts.texts && opts.texts.message) || ''),
           hint: String((opts.texts && opts.texts.hint) || ''),
           footer: String((opts.texts && opts.texts.footer) || ''),
-          buttonOpen: String((opts.texts && opts.texts.buttonOpen) || '开始计时并关闭'),
+          buttonOpen: String((opts.texts && opts.texts.buttonOpen) || '打开小督'),
           buttonLater: String((opts.texts && opts.texts.buttonLater) || '稍后'),
           timeKey: String(opts.timeKey || ''),
           theme: activeTheme,
@@ -376,7 +385,7 @@ function ensurePopup() {
     const d = e.detail || {};
     switch (e.kind) {
       case 'popup.shown': heartbeat(`弹窗 shown（${d.timeKey || ''} reason=${d.reason || '-'} 置顶=是 不占任务栏=是）`); break;
-      case 'confirm.accepted': heartbeat(`弹窗按钮 open 已受理（复制模板 + 打开 ${d.url}）`); break;
+      case 'confirm.accepted': heartbeat(`弹窗按钮 open 已受理（打开 DSH 会话）`); break;
       case 'confirm.ignored': heartbeat(`弹窗按钮 open 忽略重复点击（${d.reason}）`); break;
       case 'later.accepted': heartbeat(`弹窗按钮 later 已受理（${d.afterMinutes} 分钟后再说）`); break;
       case 'later.ignored': heartbeat(`弹窗按钮 later 忽略重复点击（${d.reason}）`); break;
@@ -460,7 +469,7 @@ async function applyWindowTheme(nextTheme) {
   return target;
 }
 
-function createWindow() {
+function createWindow(assistant = false) {
   let winW = 1080;
   let winH = 700;
   if (FLAGS['window-size']) {
@@ -510,7 +519,7 @@ function createWindow() {
     });
   }
 
-  mainWindow.loadFile('index.html');
+  mainWindow.loadFile('index.html', {query: assistant ? {assistant:'1'} : {}});
 
   try {
     mainWindow.webContents.on('console-message', (_e, level, message, line, sourceId) => {

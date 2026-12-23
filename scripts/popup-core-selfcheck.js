@@ -6,11 +6,11 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { ReminderPopup, dryRunDeps, defaultClipboardTemplate, DEFAULT_OPEN_URL, REQUIRED_DEPS, missingDeps } = require('../popup-core');
+const { ReminderPopup, dryRunDeps, defaultClipboardTemplate, REQUIRED_DEPS, missingDeps } = require('../popup-core');
 const { ReminderScheduler } = require('../reminder-schedule');
 const { resolvePopupText } = require('../popup-texts');
 
-const OUT = path.join('D:\\WhaleGirl.Web', '_evidence', 'popup-core-selfcheck.json');
+const OUT = path.join(path.resolve(__dirname, '..'), '_evidence', 'popup-core-selfcheck.json');
 const CASES = [];
 const C = (n, fn) => CASES.push({ name: n, fn });
 
@@ -63,18 +63,18 @@ C('★幂等：连按 3 次 open → 剪贴板/开网页各只 1 次、窗口只
   const r2 = await p.confirmOpen();     // 第 2 次
   const r3 = await p.confirmOpen();     // 第 3 次
   const clip = log.filter((x) => x.kind === 'clipboard.writeText').length;
-  const ext = log.filter((x) => x.kind === 'shell.openExternal').length;
+  const ext = log.filter((x) => x.kind === 'report.open').length;
   const to = log.filter((x) => x.kind === 'timer.setTimeout').length;
   const ignored = p.events.filter((x) => x.kind === 'confirm.ignored').length;
   deps.fireTimers();                    // 到点
   const closes = log.filter((x) => x.kind === 'window.close').length;
   return {
     expect: {
-      clipboard: 1, openExternal: 1, setTimeout: 1, ignoredTwice: 2, closesAfterCountdown: 1,
+      clipboard: 0, reportOpen: 1, setTimeout: 1, ignoredTwice: 2, closesAfterCountdown: 1,
       secondIdempotent: true, thirdIdempotent: true,
     },
     got: {
-      clipboard: clip, openExternal: ext, setTimeout: to, ignoredTwice: ignored, closesAfterCountdown: closes,
+      clipboard: clip, reportOpen: ext, setTimeout: to, ignoredTwice: ignored, closesAfterCountdown: closes,
       secondIdempotent: !!(r2 && r2.idempotent), thirdIdempotent: !!(r3 && r3.idempotent),
     },
   };
@@ -223,7 +223,7 @@ C('★依赖接口契约：干跑依赖必须满足 REQUIRED_DEPS（否则真实
   const deps = dryRunDeps(log);
   const missing = missingDeps(deps);
   return {
-    expect: { missing: [], groups: ['clipboard', 'shell', 'window', 'timer'] },
+    expect: { missing: [], groups: ['report', 'window', 'timer'] },
     got: { missing, groups: Object.keys(REQUIRED_DEPS) },
   };
 });
@@ -244,7 +244,7 @@ C('★真实依赖的形状（main.js 的 realPopupDeps 必须与干跑一致）
   // 这里无法 require main.js（它要 electron 运行时），所以直接对"真实依赖应有的形状"
   // 做一份等价声明来对拍 —— 真正防回归的是 main.js 里那份实现被构造时校验拦下。
   const declared = {
-    clipboard: ['writeText'], shell: ['openExternal'],
+    report: ['open'],
     window: ['create', 'show', 'focus', 'setAlwaysOnTop', 'close', 'isDestroyed'],
     timer: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'],
   };
@@ -259,7 +259,7 @@ C('★生命周期回调：把 建窗/按钮/倒计时开始/自动关窗 都报
   p.show({ timeKey: '23:50', reminder: REM[0], texts: TEXTS, reason: 'due' });
   await p.confirmOpen();
   deps.fireTimers();
-  const need = ['popup.shown', 'confirm.accepted', 'clipboard.copied', 'browser.opened', 'countdown.started', 'popup.autoClosed', 'popup.closed'];
+  const need = ['popup.shown', 'confirm.accepted', 'report.opened', 'countdown.started', 'popup.autoClosed', 'popup.closed'];
   return { expect: { allReported: true }, got: { allReported: need.every((k) => reported.includes(k)) } };
 });
 
@@ -282,28 +282,11 @@ C('同一时刻只留一个：再弹一次 → 旧的先被关', () => {
   return { expect: { creates: 2, closes: 1 }, got: { creates, closes } };
 });
 
-C('点「开始计时并关闭」：复制模板 + 打开网页 + 起倒计时 + 通知调度器', () => {
-  const { p, log, sched } = mk();
-  p.show({ timeKey: '23:50', reminder: REM[0], texts: TEXTS, reason: 'due' });
-  return p.confirmOpen().then((r) => {
-    const kinds = log.map((x) => x.kind);
-    const clip = (log.find((x) => x.kind === 'clipboard.writeText') || {}).detail;
-    const url = (log.find((x) => x.kind === 'shell.openExternal') || {}).detail;
-    return {
-      expect: {
-        ok: true, countdownMs: 6000, url: DEFAULT_OPEN_URL,
-        hasClipboard: true, hasOpen: true, hasCountdown: true,
-        kinds: kinds.filter((k) => ['clipboard.writeText', 'shell.openExternal', 'timer.setTimeout', 'countdown.started'].includes(k)),
-      },
-      got: {
-        ok: r.ok, countdownMs: r.countdownMs, url: r.url,
-        hasClipboard: typeof clip === 'string' && clip.includes('学习进度'),
-        hasOpen: url === DEFAULT_OPEN_URL,
-        hasCountdown: kinds.includes('timer.setTimeout'),
-        kinds: kinds.filter((k) => ['clipboard.writeText', 'shell.openExternal', 'timer.setTimeout', 'countdown.started'].includes(k)),
-      },
-    };
-  });
+C('汇报入口收到当前提醒时间', async () => {
+  const { p, log } = mk();
+  p.show({timeKey: '23:50', reminder: REM[0], texts: TEXTS, reason: 'due'});
+  const result = await p.confirmOpen();
+  return {expect: {ok:true, time:'23:50'}, got: {ok:result.ok, time:log.find(x => x.kind === 'report.open')?.detail}};
 });
 
 C('倒计时到点 → 自动关窗（且只关一次）', () => {

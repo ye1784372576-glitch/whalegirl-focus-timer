@@ -21,10 +21,10 @@ const footEl = document.getElementById('footer');
 footEl.textContent = footer;
 if (!footer) footEl.style.display = 'none';
 
-document.getElementById('btn-open').textContent = text('buttonOpen', '开始计时并关闭');
+document.getElementById('btn-open').textContent = text('buttonOpen', '打开小督');
 document.getElementById('btn-later').textContent = text('buttonLater', '稍后');
 
-// 按钮 → 让 main 侧走 popup-core 的 confirmOpen / later（真正复制剪贴板、开浏览器、起倒计时）
+// 按钮 → 让 main 侧走 popup-core 的 confirmOpen / later（进入助手页或延后提醒）
 // ⚠️ 按下后**立刻**禁掉两个按钮（本地反馈），别再让用户狂点 ——
 //    用户实机反馈"要按好几次才关掉"，一半原因就是点下去**没有任何视觉反馈**。
 const btnOpen = document.getElementById('btn-open');
@@ -40,7 +40,7 @@ function lockButtons(pressed) {
 btnOpen.addEventListener('click', () => {
   if (btnOpen.disabled) return;              // 本地幂等（main 侧还有一层）
   lockButtons('open');
-  statusEl.textContent = '已确认，正在倒计时…';
+  statusEl.textContent = '正在打开小督…';
   statusEl.classList.add('visible');
   document.body.dataset.action = 'open';
   if (window.api && window.api.popupAction) window.api.popupAction('open');
@@ -65,6 +65,7 @@ if (window.api && window.api.onPopupState) {
       statusEl.textContent = state.statusText;
       statusEl.classList.add('visible');
     }
+    if (state.phase === 'idle') { btnOpen.textContent = '打开小督'; delete document.body.dataset.pressed; }
     if (state.justConfirmed) {
       btnOpen.textContent = '已确认';
       document.body.dataset.pressed = 'open';

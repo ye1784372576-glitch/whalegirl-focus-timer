@@ -160,7 +160,7 @@ T('② 数组里的空串/空白被剔除后再取模', () => {
 T('② json 里的 buttonOpen/buttonLater **不覆盖**（控件文案来自 base）', () => {
   const j = { '09:00': { buttonOpen: '不该生效', buttonLater: '也不该' } };
   const t = resolvePopupText(j, '09:00', null, D);
-  return { expect: { buttonOpen: '开始计时并关闭', buttonLater: '稍后' }, got: { buttonOpen: t.buttonOpen, buttonLater: t.buttonLater } };
+  return { expect: { buttonOpen: '打开小督', buttonLater: '稍后' }, got: { buttonOpen: t.buttonOpen, buttonLater: t.buttonLater } };
 });
 
 T('③ 提醒自身 Message 覆盖 json 与 base', () => {
@@ -191,7 +191,7 @@ T('③ 提醒字段前后空白被 trim', () => {
 
 T('真样本文件缺失才是常态：base.message 即 A1 帧第 4 列那句', () => {
   const t = resolvePopupText(null, null, null, D);
-  return { expect: '到点了：把目前的学习进度汇报给 DeepSeek', got: t.message };
+  return { expect: '休息一下，看看接下来想做什么', got: t.message };
 });
 
 // ---- 跑 ----

@@ -26,9 +26,9 @@
 
         <div>
           <div class="about-name">小督 WhaleGirl</div>
-          <div class="about-tagline">到点提醒你汇报进度，顺手记下专注时间与每日待办</div>
+          <div class="about-tagline">用专注和用机记录，安排下一步</div>
           <p class="about-p">
-            到点弹出提醒向 DeepSeek 汇报进度；专注计时常驻托盘，关掉窗口也不会停；
+            小督结合当天记录给你建议，也能添加待办；专注计时常驻托盘，关掉窗口也不会停；
             待办与番茄钟打通，支持四象限整理与每日凌晨 04:00 自动换日。
           </p>
 
